@@ -24,10 +24,8 @@
  */
 package io.github.astrapi69.swing.base;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -43,17 +41,18 @@ import org.junit.jupiter.params.provider.MethodSource;
 import io.github.astrapi69.model.BaseModel;
 
 /**
- * Pins how the base components behave as keys of a hash based map. Swing and AWT keep components in
- * such maps ({@link GroupLayout} in its component infos, the keyboard manager by the top level
- * container), so the hash code of a component must not follow its state. This test pins the
- * behavior of today: the hash code follows the state, because the components carry a generated hash
- * code over their fields.
+ * Tests that the base components use the identity equality and the identity hash code of
+ * {@link Object}, as {@link java.awt.Component} and {@link javax.swing.JComponent} do. Swing and
+ * AWT keep components as keys of hash based maps ({@link GroupLayout} in its component infos, the
+ * keyboard manager by the top level container), and the contract of {@link Object#hashCode()} asks
+ * that the hash code stays the same while the object is in such a map. A hash code over the state
+ * of the component breaks that as soon as the state changes.
  */
-public class BaseComponentIdentityHashCodePinTest
+public class BaseComponentIdentityHashCodeTest
 {
 
 	/**
-	 * The components that carry a generated equals and hash code today
+	 * The components that carried a generated equals and hash code before
 	 *
 	 * @return the classes
 	 */
@@ -65,41 +64,55 @@ public class BaseComponentIdentityHashCodePinTest
 	}
 
 	/**
-	 * Pins that every component declares its own hash code instead of inheriting the one of
-	 * {@link Object}
+	 * Tests that every component inherits the hash code of {@link Object}
 	 *
 	 * @param componentClass
 	 *            the component class
 	 * @throws NoSuchMethodException
 	 *             is thrown if the method cannot be found
 	 */
-	@ParameterizedTest(name = "{0} declares its own hashCode")
+	@ParameterizedTest(name = "{0} inherits hashCode")
 	@MethodSource("components")
-	public void testHashCodeIsDeclaredByTheComponent(final Class<?> componentClass)
-		throws NoSuchMethodException
+	public void testHashCodeIsInherited(final Class<?> componentClass) throws NoSuchMethodException
 	{
-		assertEquals(componentClass, componentClass.getMethod("hashCode").getDeclaringClass());
+		assertEquals(Object.class, componentClass.getMethod("hashCode").getDeclaringClass());
 	}
 
 	/**
-	 * Pins that the hash code of a base panel follows its model
+	 * Tests that every component inherits the equals method of {@link Object}
+	 *
+	 * @param componentClass
+	 *            the component class
+	 * @throws NoSuchMethodException
+	 *             is thrown if the method cannot be found
+	 */
+	@ParameterizedTest(name = "{0} inherits equals")
+	@MethodSource("components")
+	public void testEqualsIsInherited(final Class<?> componentClass) throws NoSuchMethodException
+	{
+		assertEquals(Object.class,
+			componentClass.getMethod("equals", Object.class).getDeclaringClass());
+	}
+
+	/**
+	 * Tests that the hash code of a base panel stays the same when its model changes
 	 */
 	@Test
-	public void testHashCodeOfBasePanelFollowsModel()
+	public void testHashCodeOfBasePanelStaysAfterModelChange()
 	{
 		BasePanel<String> panel = new BasePanel<>();
 		int hashCodeBefore = panel.hashCode();
 
 		panel.setModel(BaseModel.of("model"));
 
-		assertNotEquals(hashCodeBefore, panel.hashCode());
+		assertEquals(hashCodeBefore, panel.hashCode());
 	}
 
 	/**
-	 * Pins that a base panel is lost in a hash map after its model changed
+	 * Tests that a base panel stays findable in a hash map after its model changed
 	 */
 	@Test
-	public void testBasePanelIsLostInHashMapAfterModelChange()
+	public void testBasePanelIsFoundInHashMapAfterModelChange()
 	{
 		BasePanel<String> panel = new BasePanel<>();
 		Map<Object, String> map = new HashMap<>();
@@ -107,14 +120,14 @@ public class BaseComponentIdentityHashCodePinTest
 
 		panel.setModel(BaseModel.of("model"));
 
-		assertNull(map.get(panel));
+		assertEquals("panel", map.get(panel));
 	}
 
 	/**
-	 * Pins that a group layout holding a base panel cannot lay out after the model changed
+	 * Tests that a group layout holding a base panel lays out after the model changed
 	 */
 	@Test
-	public void testGroupLayoutBreaksAfterModelChange()
+	public void testGroupLayoutLaysOutAfterModelChange()
 	{
 		JPanel container = new JPanel();
 		GroupLayout layout = new GroupLayout(container);
@@ -126,6 +139,7 @@ public class BaseComponentIdentityHashCodePinTest
 
 		panel.setModel(BaseModel.of("model"));
 
-		assertThrows(RuntimeException.class, () -> layout.layoutContainer(container));
+		assertDoesNotThrow(() -> layout.layoutContainer(container));
+		assertDoesNotThrow(() -> layout.preferredLayoutSize(container));
 	}
 }
