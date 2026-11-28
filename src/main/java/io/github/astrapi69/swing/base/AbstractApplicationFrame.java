@@ -48,7 +48,6 @@ import io.github.astrapi69.swing.menu.factory.JMenuBarFactory;
 import io.github.astrapi69.swing.menu.factory.JToolBarFactory;
 import io.github.astrapi69.swing.plaf.LookAndFeels;
 import lombok.AccessLevel;
-import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NonNull;
 import lombok.Setter;
@@ -63,7 +62,6 @@ import lombok.extern.java.Log;
  *            the generic type of the model object
  */
 @ToString
-@EqualsAndHashCode(callSuper = true)
 @Log
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public abstract class AbstractApplicationFrame<T, C extends JComponent> extends BaseFrame<T>

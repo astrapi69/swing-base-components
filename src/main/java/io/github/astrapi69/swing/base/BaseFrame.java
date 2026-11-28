@@ -30,7 +30,6 @@ import javax.swing.JFrame;
 
 import io.github.astrapi69.model.api.IModel;
 import lombok.AccessLevel;
-import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
@@ -46,7 +45,6 @@ import lombok.experimental.FieldDefaults;
 @Getter
 @Setter
 @ToString
-@EqualsAndHashCode(callSuper = true)
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class BaseFrame<T> extends JFrame
 {
