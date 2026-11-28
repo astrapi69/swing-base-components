@@ -121,15 +121,14 @@ public class JOptionPaneExtensionsTest
 	}
 
 	/**
-	 * Pins today's behaviour: the dialog is centred on the screen although a parent is given
+	 * The dialog is centred over the given parent, not on the screen
 	 */
 	@Test
-	public void getSelectedOption_centresOnScreen_whenParentGiven() throws InterruptedException
+	public void getSelectedOption_centresOverParent_whenParentGiven() throws InterruptedException
 	{
 		Point parentCentre = new Point();
 		Point dialogCentre = centreOfDialogOverOffCentreFrame(parentCentre);
-		Point screenCentre = GraphicsEnvironment.getLocalGraphicsEnvironment().getCenterPoint();
-		assertEquals(screenCentre.x, dialogCentre.x, TOLERANCE);
-		assertEquals(screenCentre.y, dialogCentre.y, TOLERANCE);
+		assertEquals(parentCentre.x, dialogCentre.x, TOLERANCE);
+		assertEquals(parentCentre.y, dialogCentre.y, TOLERANCE);
 	}
 }

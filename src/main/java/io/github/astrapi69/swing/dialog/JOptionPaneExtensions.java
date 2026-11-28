@@ -62,7 +62,8 @@ public class JOptionPaneExtensions
 	 * @param jOptionPaneIcon
 	 *            the <code>Icon</code> image for the {@link JOptionPane} object that can be null
 	 * @param parentComponent
-	 *            the optional parent component that will be used for the {@link JDialog} object
+	 *            the optional parent component that will be used for the {@link JDialog} object;
+	 *            the dialog is centred over it, or on the screen if it is null
 	 * @param title
 	 *            the title of the {@link JDialog} object
 	 * @param focusedComponent
@@ -85,7 +86,7 @@ public class JOptionPaneExtensions
 			dialog.addWindowFocusListener(new RequestFocusListener(focusedComponent));
 		}
 		dialog.pack();
-		dialog.setLocationRelativeTo(null);
+		dialog.setLocationRelativeTo(parentComponent);
 		dialog.setVisible(true);
 		return JOptionPaneExtensions.getSelectedOption(pane);
 	}
