@@ -1,0 +1,135 @@
+/**
+ * The MIT License
+ *
+ * Copyright (C) 2026 Asterios Raptis
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining
+ * a copy of this software and associated documentation files (the
+ * "Software"), to deal in the Software without restriction, including
+ * without limitation the rights to use, copy, modify, merge, publish,
+ * distribute, sublicense, and/or sell copies of the Software, and to
+ * permit persons to whom the Software is furnished to do so, subject to
+ * the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be
+ * included in all copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+ * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+ * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+ * NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+ * LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+ * OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+ * WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+ */
+package io.github.astrapi69.swing.dialog;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+
+import java.awt.GraphicsEnvironment;
+import java.awt.Point;
+import java.awt.Window;
+import java.util.concurrent.atomic.AtomicInteger;
+
+import javax.swing.JFrame;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.SwingUtilities;
+
+import org.assertj.swing.core.BasicRobot;
+import org.assertj.swing.core.Robot;
+import org.assertj.swing.edt.GuiActionRunner;
+import org.assertj.swing.finder.JOptionPaneFinder;
+import org.assertj.swing.fixture.JOptionPaneFixture;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.DisabledIfSystemProperty;
+
+/**
+ * Unit tests for the placement of the dialog that
+ * {@link JOptionPaneExtensions#getSelectedOption(JPanel, int, int, java.awt.Image, javax.swing.Icon, java.awt.Component, String, javax.swing.JComponent)}
+ * shows. A display (real or virtual like Xvfb) is required; in headless environments the tests are
+ * skipped
+ */
+@DisabledIfSystemProperty(named = "java.awt.headless", matches = "true")
+public class JOptionPaneExtensionsTest
+{
+
+	/** The tolerance in pixels for the centre of a window with an odd width or height */
+	private static final int TOLERANCE = 2;
+
+	private Robot robot;
+
+	/**
+	 * Creates the robot before each test
+	 */
+	@BeforeEach
+	public void setUp()
+	{
+		robot = BasicRobot.robotWithCurrentAwtHierarchy();
+	}
+
+	/**
+	 * Releases the robot and all remaining windows after each test
+	 */
+	@AfterEach
+	public void tearDown()
+	{
+		robot.cleanUp();
+	}
+
+	/**
+	 * Shows the option dialog over a frame that sits away from the middle of the screen and returns
+	 * the centre of the dialog, then closes the dialog
+	 *
+	 * @param parentCentre
+	 *            receives the centre of the frame
+	 * @return the centre of the shown dialog
+	 */
+	private Point centreOfDialogOverOffCentreFrame(Point parentCentre) throws InterruptedException
+	{
+		Point screenCentre = GraphicsEnvironment.getLocalGraphicsEnvironment().getCenterPoint();
+		JFrame frame = GuiActionRunner.execute(() -> {
+			JFrame created = new JFrame("parent");
+			created.setBounds(screenCentre.x + 200 - 150, screenCentre.y + 150 - 100, 300, 200);
+			created.setVisible(true);
+			return created;
+		});
+		robot.waitForIdle();
+		parentCentre.setLocation(
+			GuiActionRunner.execute(() -> new Point(frame.getX() + frame.getWidth() / 2,
+				frame.getY() + frame.getHeight() / 2)));
+		AtomicInteger result = new AtomicInteger(Integer.MIN_VALUE);
+		Thread thread = new Thread(() -> result
+			.set(JOptionPaneExtensions.getSelectedOption(new JPanel(), JOptionPane.PLAIN_MESSAGE,
+				JOptionPane.OK_CANCEL_OPTION, null, null, frame, "asked", null)));
+		thread.setDaemon(true);
+		thread.start();
+		JOptionPaneFixture fixture = JOptionPaneFinder.findOptionPane().using(robot);
+		robot.waitForIdle();
+		Window dialog = GuiActionRunner
+			.execute(() -> SwingUtilities.getWindowAncestor(fixture.target()));
+		assertNotNull(dialog);
+		Point dialogCentre = GuiActionRunner
+			.execute(() -> new Point(dialog.getX() + dialog.getWidth() / 2,
+				dialog.getY() + dialog.getHeight() / 2));
+		GuiActionRunner.execute(() -> fixture.target().setValue(JOptionPane.OK_OPTION));
+		thread.join(5000);
+		return dialogCentre;
+	}
+
+	/**
+	 * Pins today's behaviour: the dialog is centred on the screen although a parent is given
+	 */
+	@Test
+	public void getSelectedOption_centresOnScreen_whenParentGiven() throws InterruptedException
+	{
+		Point parentCentre = new Point();
+		Point dialogCentre = centreOfDialogOverOffCentreFrame(parentCentre);
+		Point screenCentre = GraphicsEnvironment.getLocalGraphicsEnvironment().getCenterPoint();
+		assertEquals(screenCentre.x, dialogCentre.x, TOLERANCE);
+		assertEquals(screenCentre.y, dialogCentre.y, TOLERANCE);
+	}
+}
