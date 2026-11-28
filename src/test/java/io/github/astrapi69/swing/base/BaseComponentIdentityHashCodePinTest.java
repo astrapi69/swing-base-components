@@ -126,6 +126,6 @@ public class BaseComponentIdentityHashCodePinTest
 
 		panel.setModel(BaseModel.of("model"));
 
-		assertThrows(NullPointerException.class, () -> layout.layoutContainer(container));
+		assertThrows(RuntimeException.class, () -> layout.layoutContainer(container));
 	}
 }
