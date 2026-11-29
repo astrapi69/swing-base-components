@@ -26,6 +26,7 @@ package io.github.astrapi69.swing.dialog;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.awt.GraphicsEnvironment;
 import java.awt.Point;
@@ -135,5 +136,39 @@ public class JOptionPaneExtensionsTest
 		Point dialogCentre = centreOfDialogOverOffCentreFrame(parentCentre);
 		assertEquals(parentCentre.x, dialogCentre.x, TOLERANCE);
 		assertEquals(parentCentre.y, dialogCentre.y, TOLERANCE);
+	}
+
+	/**
+	 * What becomes of the dialog once the user has chosen. JOptionPane's own show methods dispose
+	 * their dialog after it closes; a dialog that is only hidden keeps its native window and the
+	 * panel it showed, with whatever was typed into it, until the application ends
+	 */
+	@Test
+	public void getSelectedOption_dialogStaysDisplayable_whenTheUserHasChosen()
+		throws InterruptedException
+	{
+		JFrame frame = GuiActionRunner.execute(() -> {
+			JFrame created = new JFrame("parent");
+			created.setBounds(100, 100, 300, 200);
+			created.setVisible(true);
+			return created;
+		});
+		robot.waitForIdle();
+		AtomicInteger result = new AtomicInteger(Integer.MIN_VALUE);
+		Thread thread = new Thread(() -> result
+			.set(JOptionPaneExtensions.getSelectedOption(new JPanel(), JOptionPane.PLAIN_MESSAGE,
+				JOptionPane.OK_CANCEL_OPTION, null, null, frame, "chosen", null)));
+		thread.setDaemon(true);
+		thread.start();
+		JOptionPaneFixture fixture = JOptionPaneFinder.findOptionPane().using(robot);
+		robot.waitForIdle();
+		Window dialog = GuiActionRunner
+			.execute(() -> SwingUtilities.getWindowAncestor(fixture.target()));
+		assertNotNull(dialog);
+		GuiActionRunner.execute(() -> fixture.target().setValue(JOptionPane.OK_OPTION));
+		thread.join(5000);
+		assertEquals(JOptionPane.OK_OPTION, result.get(), "the option chosen is returned");
+		assertTrue(GuiActionRunner.execute(() -> dialog.isDisplayable()),
+			"today the dialog is only hidden, not disposed");
 	}
 }
