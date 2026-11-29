@@ -13,4 +13,16 @@
  * version is released.
  */
 ext.apiCompatibilityExclusions = [
+    [element: 'io.github.astrapi69.swing.base.BaseDialog#canEqual(java.lang.Object)',
+     reason : 'Lombok generated this protected method with @EqualsAndHashCode, which #35 removed for identity equality; it served only that value equality, has no Javadoc, and no family consumer calls it (7 consumers on the relevance list, 1482 Java files, 0 references); the maintainer kept 5.3 a minor on 2026-11-29',
+     issue  : 'astrapi69/swing-base-components#35'],
+    [element: 'io.github.astrapi69.swing.base.BaseFrame#canEqual(java.lang.Object)',
+     reason : 'Lombok generated this protected method with @EqualsAndHashCode, which #35 removed for identity equality; it served only that value equality, has no Javadoc, and no family consumer calls it (7 consumers on the relevance list, 1482 Java files, 0 references); the maintainer kept 5.3 a minor on 2026-11-29',
+     issue  : 'astrapi69/swing-base-components#35'],
+    [element: 'io.github.astrapi69.swing.base.BasePanel#canEqual(java.lang.Object)',
+     reason : 'Lombok generated this protected method with @EqualsAndHashCode, which #35 removed for identity equality; it served only that value equality, has no Javadoc, and no family consumer calls it (7 consumers on the relevance list, 1482 Java files, 0 references); the maintainer kept 5.3 a minor on 2026-11-29',
+     issue  : 'astrapi69/swing-base-components#35'],
+    [element: 'io.github.astrapi69.swing.base.BaseWindow#canEqual(java.lang.Object)',
+     reason : 'Lombok generated this protected method with @EqualsAndHashCode, which #35 removed for identity equality; it served only that value equality, has no Javadoc, and no family consumer calls it (7 consumers on the relevance list, 1482 Java files, 0 references); the maintainer kept 5.3 a minor on 2026-11-29',
+     issue  : 'astrapi69/swing-base-components#35'],
 ]
