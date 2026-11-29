@@ -7,6 +7,7 @@ gradle-plugin-spotless-version = "8.10.4"
 gradle-plugin-version-catalog-update-version = "1.1.1"
 gradle-plugin-versions-version = "0.61.0"
 icon-img-extensions-version = "4.1"
+japicmp-version = "0.26.5"
 jobj-core-version = "10.0"
 junit-jupiter-extensions-version = "2"
 junit-jupiter-version = "6.1.3"
@@ -25,7 +26,8 @@ throwable-version = "3"
 assertj-swing = { module = "org.assertj:assertj-swing", version.ref = "assertj-swing-version" }
 awt-extensions = { module = "io.github.astrapi69:awt-extensions", version.ref = "awt-extensions-version" }
 icon-img-extensions = { module = "io.github.astrapi69:icon-img-extensions", version.ref = "icon-img-extensions-version" }
-jobj-core = { module = "io.github.astrapi69:jobj-core", version.ref = "jobj-core-version" }
+japicmp = { module = "com.github.siom79.japicmp:japicmp", version.ref = "japicmp-version" }
+jobj-core ={ module = "io.github.astrapi69:jobj-core", version.ref = "jobj-core-version" }
 junit-jupiter = { module = "org.junit.jupiter:junit-jupiter", version.ref = "junit-jupiter-version" }
 junit-jupiter-extensions = { module = "io.github.astrapi69:junit-jupiter-extensions", version.ref = "junit-jupiter-extensions-version" }
 junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher", version.ref = "junit-platform-launcher-version" }
