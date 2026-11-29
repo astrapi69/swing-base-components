@@ -1,8 +1,25 @@
 ## Change log
 ----------------------
 
-Version 5.3-SNAPSHOT
+Version 5.3
 -------------
+
+The base frames, windows, dialogs and panels keep the identity of `Object` for `equals` and `hashCode`, so Swing's
+layouts and keyboard manager no longer lose them; the option dialog opens over its parent; the dependencies move to
+jobj-core 10.0 and silly-collection 30.0.
+
+### Changed
+- Runtime dependency `jobj-core` updated from 9.1 to 10.0 (#27). jobj-core 10.0 needs Java 25, as this library does, removes twelve types and changes the answers of seven methods (its CHANGELOG, BREAKING CHANGES). swing-base-components links against none of the removed types or changed methods. **Note:** a project that gets jobj-core through swing-base-components and uses one of those types or methods itself reads the BREAKING CHANGES of jobj-core 10.0.
+- Runtime dependency `silly-collection` updated from 28.3 to 30.0 (#28). The combo box models pick their first element with `ListExtensions.getFirst` (`AbstractComboBoxModel`, `AbstractMutableComboBoxModel`, `EnumComboBoxModel`), which gives a null first element as null since silly-collection 29.1, where it threw, so `new AbstractComboBoxModel(Arrays.asList(null, x))` builds with a null selected item where it threw a `NullPointerException`. silly-bean 3.0 no longer comes with it. **Note:** a project that got silly-bean through swing-base-components declares it itself.
+- The build compares the public API with the last release by japicmp, as the family's libraries do (`gradle/api-compatibility.gradle`, baseline 5.2.1): a minor or patch release fails on a binary or source incompatible change unless `gradle/api-compatibility-exclusions.gradle` documents it with its reason and issue (#36).
+- The Gradle daemon runs on Java 25 whatever JVM starts it (`gradle/gradle-daemon-jvm.properties`), and every GitHub Action is pinned by its commit.
+
+### Removed
+- The protected `canEqual(Object)` that Lombok generated for `AbstractApplicationFrame`, `BaseCardLayoutPanel`, `BaseDialog`, `BaseFrame`, `BasePanel`, `BaseWindow` and `PanelDialog` is gone with their value equality (#35). Removing it is binary incompatible for a class that calls it; no consumer of the family does (the seven consumers on the family's list, 1482 Java files, 0 references), so this stays a minor, with the seven removals documented as accepted in `gradle/api-compatibility-exclusions.gradle`.
+
+### Fixed
+- `JOptionPaneExtensions.getSelectedOption` opens the dialog over the parent component it is given instead of in the middle of the screen; without a parent it stays centred on the screen (#29).
+- `BaseFrame`, `AbstractApplicationFrame`, `BaseWindow`, `BaseDialog`, `PanelDialog`, `BasePanel` and `BaseCardLayoutPanel` keep the identity `equals` and `hashCode` of `Object`. Their hash code no longer follows their state, so `GroupLayout`, the keyboard manager and other hash-based structures of Swing no longer lose them when their state changes (#35). **Note:** a project that used one of them as a key by its generated hash code gets identity now; `equals` was identity already.
 
 Version 5.2.1
 -------------
