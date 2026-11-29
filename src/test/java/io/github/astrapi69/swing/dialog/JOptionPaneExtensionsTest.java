@@ -25,8 +25,8 @@
 package io.github.astrapi69.swing.dialog;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.awt.GraphicsEnvironment;
 import java.awt.Point;
@@ -139,12 +139,12 @@ public class JOptionPaneExtensionsTest
 	}
 
 	/**
-	 * What becomes of the dialog once the user has chosen. JOptionPane's own show methods dispose
-	 * their dialog after it closes; a dialog that is only hidden keeps its native window and the
-	 * panel it showed, with whatever was typed into it, until the application ends
+	 * The dialog is disposed once the user has chosen, as JOptionPane's own show methods dispose
+	 * theirs: a dialog that is only hidden keeps its native window and the panel it showed, with
+	 * whatever was typed into it, until the application ends
 	 */
 	@Test
-	public void getSelectedOption_dialogStaysDisplayable_whenTheUserHasChosen()
+	public void getSelectedOption_disposesTheDialog_whenTheUserHasChosen()
 		throws InterruptedException
 	{
 		JFrame frame = GuiActionRunner.execute(() -> {
@@ -168,7 +168,7 @@ public class JOptionPaneExtensionsTest
 		GuiActionRunner.execute(() -> fixture.target().setValue(JOptionPane.OK_OPTION));
 		thread.join(5000);
 		assertEquals(JOptionPane.OK_OPTION, result.get(), "the option chosen is returned");
-		assertTrue(GuiActionRunner.execute(() -> dialog.isDisplayable()),
-			"today the dialog is only hidden, not disposed");
+		assertFalse(GuiActionRunner.execute(() -> dialog.isDisplayable()),
+			"the dialog is disposed, not only hidden");
 	}
 }
