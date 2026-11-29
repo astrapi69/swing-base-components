@@ -69,7 +69,8 @@ public class JOptionPaneExtensions
 	 * @param focusedComponent
 	 *            the optional component that will have the focus. Should be one child component of
 	 *            the given {@link JPanel} object
-	 * @return the selected option
+	 * @return the selected option; the dialog is disposed once it has closed, as
+	 *         {@link JOptionPane#showOptionDialog} disposes its own
 	 */
 	public static int getSelectedOption(final @NonNull JPanel panel, int messageType,
 		int optionType, Image dialogImage, Icon jOptionPaneIcon, Component parentComponent,
@@ -88,6 +89,7 @@ public class JOptionPaneExtensions
 		dialog.pack();
 		dialog.setLocationRelativeTo(parentComponent);
 		dialog.setVisible(true);
+		dialog.dispose();
 		return JOptionPaneExtensions.getSelectedOption(pane);
 	}
 
