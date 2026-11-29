@@ -123,6 +123,22 @@ Release version numbers will be incremented in the following format:
 For detailed information on versioning you can visit
 the [wiki page](https://github.com/lightblueseas/mvn-parent-projects/wiki/Semantic-Versioning).
 
+## Releasing
+
+A release is cut from `develop`:
+
+1. A release pull request against `develop` takes the collected changelog entries into `CHANGELOG.md`
+   (`docs: changelog for vX.Y`) and drops `-SNAPSHOT` from `projectVersion` in `gradle.properties`.
+2. On the merged commit, the release gate runs as a GitHub Actions workflow started by hand: the tests forced, the
+   build with the API comparison against the last release (`gradle/api-compatibility.gradle`), javadoc, the class file
+   version of Java 25, no pre-release version on the runtime class path, and a consumer built against this version.
+3. The tag `RELEASE-<projectVersion>` names that commit. Its push runs `publish.yml`, which uploads the signed
+   artifacts to the Central Portal, where the release is approved.
+4. Once Maven Central serves the release, `master` moves onto the tag:
+   `git push origin RELEASE-<projectVersion>^{}:master`.
+5. `develop` opens the next cycle: `projectVersion` gets the next version with `-SNAPSHOT`, and `apiBaselineVersion`
+   the version just released.
+
 ## Want to Help and improve it? ###
 
 The source code for swing-base-components are on GitHub. Please feel free to fork and send pull
