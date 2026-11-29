@@ -57,8 +57,13 @@ import org.junit.jupiter.api.condition.DisabledIfSystemProperty;
 public class JOptionPaneExtensionsTest
 {
 
-	/** The tolerance in pixels for the centre of a window with an odd width or height */
-	private static final int TOLERANCE = 2;
+	/**
+	 * The tolerance in pixels for the centre of a window: an odd width or height, and the frame the
+	 * window manager puts around a window, which it may do after the robot is idle (the two centres
+	 * were 4 px apart in one run, x 1156 against 1152). The defect this guards against placed the
+	 * dialog 200 px and 150 px away, on the screen's centre, far outside it.
+	 */
+	private static final int TOLERANCE = 8;
 
 	private Robot robot;
 
