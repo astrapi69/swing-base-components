@@ -3,7 +3,7 @@
 	dependencies dependency-updates jacoco-coverage jacoco-report jar javadoc \
 	license-format publish publish-local release spotless-apply \
 	spotless-check spotless-java spotless-misc tag-release test \
-	version-catalog-format version-catalog-update
+	version-catalog-format version-catalog-update gradle-update
 
 # Central Portal settings. The credentials come from the environment variables
 # CENTRAL_USERNAME/CENTRAL_PASSWORD or from ~/.gradle/gradle.properties
@@ -113,3 +113,9 @@ version-catalog-format:
 
 version-catalog-update:
 	./gradlew versionCatalogUpdate
+
+# Raises the wrapper and nothing else: the wrapper task twice with the published checksum of the
+# distribution, then the wrapper jar and gradle-wrapper.properties checked (scripts/gradle-update.sh
+# says against what). It comes before version-catalog-update, in a pull request of its own.
+gradle-update:
+	scripts/gradle-update.sh

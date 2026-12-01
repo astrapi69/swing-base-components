@@ -27,6 +27,10 @@ jobs:
         # v5.0.2 lies in the range of GHSA-chpw-2mqm-95cc (fixed in 6.4.1), which affects only the two-workflow
         # download-and-submit setup; this workflow generates and submits in one job. Do not switch to download-and-submit.
         uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
+      # the make target gradle-update is a script; its test runs it against a throwaway repository
+      # with a stub for gradlew and a file for Gradle's version service, so it needs no network
+      - name: Test the gradle-update script
+        run: python3 scripts/gradle_update_test.py
       - name: Install Xvfb and what the display plugin needs
         # io.github.astrapi69.own-display starts an Xvfb of the build's own and fluxbox on it, waits
         # until wmctrl sees the window manager, and uses the display only when ss (iproute2) names
