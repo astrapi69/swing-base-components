@@ -26,12 +26,12 @@ package io.github.astrapi69.swing.model.combobox;
 
 import java.util.Collection;
 import java.util.EnumSet;
-import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
 
 import io.github.astrapi69.collection.list.ListExtensions;
+import io.github.astrapi69.collection.map.MapFactory;
 import io.github.astrapi69.collection.set.SetFactory;
 import lombok.Getter;
 import lombok.NonNull;
@@ -77,7 +77,7 @@ public class EnumComboBoxModel<E extends Enum<E>> extends AbstractComboBoxModel<
 	 */
 	public EnumComboBoxModel(final Class<E> enumClass, final E selectedItem)
 	{
-		this(enumClass, selectedItem, SetFactory.newHashSet());
+		this(enumClass, selectedItem, SetFactory.newLinkedHashSet());
 	}
 
 	/**
@@ -96,16 +96,16 @@ public class EnumComboBoxModel<E extends Enum<E>> extends AbstractComboBoxModel<
 	{
 		super(
 			newOrderedSet(EnumSet.allOf(enumClass),
-				excludeValues != null ? excludeValues : SetFactory.newHashSet()),
-			newOrderedSet(EnumSet.allOf(enumClass),
-				excludeValues != null ? excludeValues : SetFactory.newHashSet())
-					.contains(selectedItem)
-						? selectedItem
-						: ListExtensions
-							.getFirst(ListExtensions.toList(newOrderedSet(EnumSet.allOf(enumClass),
-								excludeValues != null ? excludeValues : SetFactory.newHashSet()))));
+				excludeValues != null ? excludeValues : SetFactory.newLinkedHashSet()),
+			newOrderedSet(EnumSet.allOf(enumClass), excludeValues != null
+				? excludeValues
+				: SetFactory.newLinkedHashSet()).contains(selectedItem)
+					? selectedItem
+					: ListExtensions.getFirst(ListExtensions.toList(newOrderedSet(
+						EnumSet.allOf(enumClass),
+						excludeValues != null ? excludeValues : SetFactory.newLinkedHashSet()))));
 		this.enumClass = enumClass;
-		this.valueMap = new HashMap<>();
+		this.valueMap = MapFactory.newHashMap();
 		initValueMap();
 	}
 
@@ -122,7 +122,7 @@ public class EnumComboBoxModel<E extends Enum<E>> extends AbstractComboBoxModel<
 	{
 		this(enumClass,
 			ListExtensions.getFirst(ListExtensions.toList(newOrderedSet(EnumSet.allOf(enumClass),
-				excludeValues != null ? excludeValues : SetFactory.newHashSet()))),
+				excludeValues != null ? excludeValues : SetFactory.newLinkedHashSet()))),
 			excludeValues);
 	}
 
@@ -137,12 +137,15 @@ public class EnumComboBoxModel<E extends Enum<E>> extends AbstractComboBoxModel<
 	 *            the collection that will be added to the new set
 	 * @param exclude
 	 *            the elements that have to be excluded
+	 * @param elements
+	 *            the elements to add in the new {@link LinkedHashSet}
 	 * @return the new {@link LinkedHashSet}
 	 */
+	@SafeVarargs
 	private static <T> Set<T> newOrderedSet(final Collection<T> collection,
-		final Collection<T> exclude)
+		final Collection<T> exclude, final T... elements)
 	{
-		final Set<T> set = new LinkedHashSet<>(collection);
+		final Set<T> set = SetFactory.newLinkedHashSet(collection, elements);
 		set.removeAll(exclude);
 		return set;
 	}
