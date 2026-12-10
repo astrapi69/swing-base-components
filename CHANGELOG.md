@@ -1,8 +1,21 @@
 ## Change log
 ----------------------
 
-Version 5.4-SNAPSHOT
+Version 5.3.1
 -------------
+
+The option dialog frees its window when it has closed. The public API and the runtime dependencies are those of 5.3;
+the build moves to Gradle 9.9.4.
+
+### Fixed
+- `JOptionPaneExtensions.getSelectedOption` disposes its dialog once it has closed, as `JOptionPane.showOptionDialog` disposes its own. Until now the dialog was only hidden and kept its native window and the panel it showed, with whatever was typed into it, until its owner window was disposed, at the latest when the application ended (#40).
+
+### Changed
+- `EnumComboBoxModel` builds its sets and its map with `SetFactory` and `MapFactory` of silly-collection. An internal change: the public API is the one of 5.3 (#41, #46).
+- Test and build dependencies updated; none of them is in the published POM, whose seven runtime dependencies are those of 5.3: icon-img-extensions 4.1 to 4.2, miglayout-swing 11.4.3 to 11.5.2, randomizer 10.3 to 10.7, test-object 9 to 9.1, Lombok 1.18.46 to 1.18.48 and the Gradle plugin `io.freefair.lombok` 9.5.0 to 9.8.3, Spotless 8.10.4 to 8.12.0, japicmp 0.26.5 to 0.28.0, the versions plugin 0.61.0 to 0.67.0, version-catalog-update 1.1.1 to 1.1.2 (#41) and JaCoCo 0.8.15 to 0.8.16 (#45).
+- Gradle wrapper updated from 9.8.2 to 9.9.4, and `gradle-wrapper.properties` names the SHA-256 of the distribution (`distributionSha256Sum`), so the wrapper refuses a distribution it downloads whose checksum differs. `make gradle-update` raises the wrapper to the newest stable Gradle and checks the wrapper jar against the checksum Gradle publishes for it (#41, #42, #44).
+- `make version-catalog-update` and `make dependency-updates` offer a dependency on a stable version only stable versions, no milestone, release candidate or snapshot (#43).
+- `actions/setup-java` v6.3.0 in the three workflows (#45).
 
 Version 5.3
 -------------
