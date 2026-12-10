@@ -137,15 +137,12 @@ public class EnumComboBoxModel<E extends Enum<E>> extends AbstractComboBoxModel<
 	 *            the collection that will be added to the new set
 	 * @param exclude
 	 *            the elements that have to be excluded
-	 * @param elements
-	 *            the elements to add in the new {@link LinkedHashSet}
 	 * @return the new {@link LinkedHashSet}
 	 */
-	@SafeVarargs
 	private static <T> Set<T> newOrderedSet(final Collection<T> collection,
-		final Collection<T> exclude, final T... elements)
+		final Collection<T> exclude)
 	{
-		final Set<T> set = SetFactory.newLinkedHashSet(collection, elements);
+		final Set<T> set = SetFactory.newLinkedHashSet(collection);
 		set.removeAll(exclude);
 		return set;
 	}
